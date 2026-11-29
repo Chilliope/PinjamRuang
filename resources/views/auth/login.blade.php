@@ -128,7 +128,7 @@
             </div>
 
             {{-- Remember Me --}}
-            <div class="flex items-center justify-between">
+            {{-- <div class="flex items-center justify-between">
                 <label class="flex cursor-pointer items-center gap-2.5">
                     <input
                         type="checkbox"
@@ -141,7 +141,7 @@
                         Ingat saya
                     </span>
                 </label>
-            </div>
+            </div> --}}
 
             {{-- Submit --}}
             <button
