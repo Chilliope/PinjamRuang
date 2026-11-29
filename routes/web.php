@@ -18,6 +18,10 @@ use App\Http\Controllers\Student\RoomRequestController as StudentRoomRequestCont
 
 Route::view('/tailwind-test', 'tailwind-test');
 
+Route::get('/', function () {
+    return redirect('/login');
+});
+
 Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/', [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/rooms', [StudentRoomController::class, 'index'])->name('rooms.index');
