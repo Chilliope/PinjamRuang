@@ -125,6 +125,31 @@
     </section>
 
 
+    <!-- Room Availability -->
+    <section
+        id="room-availability"
+        data-availability-url="{{ route('student.requests.availability', $room) }}"
+        class="rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm"
+        aria-live="polite">
+
+        <div class="flex items-start gap-3">
+            <div id="availability-icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Status Ketersediaan</p>
+                <p id="availability-title" class="mt-1 text-sm font-extrabold text-slate-700">Pilih tanggal dan waktu</p>
+                <p id="availability-message" class="mt-1 text-xs leading-6 text-slate-500">
+                    Ketersediaan ruangan akan diperiksa berdasarkan jadwal yang kamu pilih.
+                </p>
+            </div>
+        </div>
+    </section>
+
+
     <!-- Validation Errors -->
     @if ($errors->any())
         <div class="rounded-2xl border border-rose-200 bg-rose-50/90 p-5 text-rose-700 shadow-sm">
@@ -357,8 +382,10 @@
                 </a>
 
                 <button
+                    id="submit-request"
                     type="submit"
-                    class="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-indigo-300">
+                    disabled
+                    class="group inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-300 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition duration-200 disabled:cursor-not-allowed">
 
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
@@ -382,10 +409,18 @@
 <script>
     const reasonInput = document.getElementById('reason');
     const reasonCounter = document.getElementById('reason-counter');
+    const availabilityPanel = document.getElementById('room-availability');
+    const availabilityTitle = document.getElementById('availability-title');
+    const availabilityMessage = document.getElementById('availability-message');
+    const availabilityIcon = document.getElementById('availability-icon');
+    const submitButton = document.getElementById('submit-request');
+    const dateInput = document.getElementById('date');
+    const startTimeInput = document.getElementById('start_time');
+    const endTimeInput = document.getElementById('end_time');
+    let availabilityController = null;
 
     function updateReasonCounter() {
         const length = reasonInput.value.length;
-
         reasonCounter.textContent = `${length} / 1000`;
 
         if (length >= 950) {
@@ -397,8 +432,81 @@
         }
     }
 
-    reasonInput.addEventListener('input', updateReasonCounter);
+    function setAvailability(state, title, message) {
+        availabilityTitle.textContent = title;
+        availabilityMessage.textContent = message;
 
+        const styles = {
+            idle: ['border-slate-200', 'bg-white/80', 'bg-slate-100', 'text-slate-500'],
+            checking: ['border-sky-200', 'bg-sky-50', 'bg-sky-100', 'text-sky-600'],
+            available: ['border-emerald-200', 'bg-emerald-50', 'bg-emerald-100', 'text-emerald-600'],
+            unavailable: ['border-rose-200', 'bg-rose-50', 'bg-rose-100', 'text-rose-600'],
+            error: ['border-amber-200', 'bg-amber-50', 'bg-amber-100', 'text-amber-600']
+        };
+
+        availabilityPanel.className = 'rounded-2xl border p-5 shadow-sm ' + styles[state].slice(0, 2).join(' ');
+        availabilityIcon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ' + styles[state].slice(2).join(' ');
+        submitButton.disabled = state !== 'available';
+        submitButton.className = state === 'available'
+            ? 'group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-indigo-300'
+            : 'group inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-300 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition duration-200 disabled:cursor-not-allowed';
+    }
+
+    async function checkRoomAvailability() {
+        const date = dateInput.value;
+        const startTime = startTimeInput.value;
+        const endTime = endTimeInput.value;
+
+        if (!date || !startTime || !endTime) {
+            setAvailability('idle', 'Pilih tanggal dan waktu', 'Lengkapi tanggal, jam mulai, dan jam selesai untuk memeriksa ketersediaan.');
+            return;
+        }
+
+        if (endTime <= startTime) {
+            setAvailability('error', 'Rentang waktu tidak valid', 'Jam selesai harus lebih besar daripada jam mulai.');
+            return;
+        }
+
+        if (availabilityController) availabilityController.abort();
+        availabilityController = new AbortController();
+        setAvailability('checking', 'Memeriksa ketersediaan...', 'Sedang memeriksa jadwal ruangan. Tunggu sebentar.');
+
+        const params = new URLSearchParams({
+            date: date,
+            start_time: startTime,
+            end_time: endTime
+        });
+
+        try {
+            const response = await fetch(availabilityPanel.dataset.availabilityUrl + '?' + params.toString(), {
+                headers: { 'Accept': 'application/json' },
+                signal: availabilityController.signal
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                setAvailability('error', 'Jadwal belum valid', data.message || 'Periksa kembali tanggal dan waktu yang dipilih.');
+                return;
+            }
+
+            setAvailability(
+                data.available ? 'available' : 'unavailable',
+                data.available ? 'Ruangan tersedia' : 'Ruangan tidak tersedia',
+                data.message
+            );
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                setAvailability('error', 'Gagal memeriksa jadwal', 'Periksa koneksi lalu ubah kembali salah satu jadwal untuk mencoba lagi.');
+            }
+        }
+    }
+
+    [dateInput, startTimeInput, endTimeInput].forEach(input => {
+        input.addEventListener('change', checkRoomAvailability);
+    });
+
+    reasonInput.addEventListener('input', updateReasonCounter);
     updateReasonCounter();
+    checkRoomAvailability();
 </script>
 @endpush
