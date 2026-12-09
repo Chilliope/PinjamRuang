@@ -27,9 +27,11 @@ class StudentRoomBookingTest extends TestCase
         $this->assertDatabaseHas('room_requests', [
             'user_id' => $student->id,
             'room_id' => $room->id,
-            'date' => $date,
             'status' => 'pending',
         ]);
+
+        $savedRequest = \App\Models\RoomRequest::where('user_id', $student->id)->firstOrFail();
+        $this->assertSame($date, $savedRequest->date->toDateString());
     }
 
     public function test_student_cannot_book_a_room_during_an_academic_schedule(): void
