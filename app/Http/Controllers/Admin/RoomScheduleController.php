@@ -148,7 +148,7 @@ class RoomScheduleController extends Controller
             ->whereDate('end_date', '>=', $data['start_date'])
             ->where('start_time', '<', $data['end_time'])
             ->where('end_time', '>', $data['start_time'])
-            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
             ->exists();
 
         if ($overlap) {
