@@ -22,4 +22,9 @@ class Room extends Model
     {
         return $this->hasMany(RoomRequest::class);
     }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(RoomSchedule::class);
+    }
 }
