@@ -200,4 +200,106 @@ class SuperAdminMasterDataTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $protectedAccount->id]);
     }
+
+    public function test_super_admin_can_create_major_and_cannot_delete_major_with_building(): void
+    {
+        $superAdmin = $this->makeUser('super_admin');
+
+        $this->actingAs($superAdmin)->post(route('super-admin.majors.store'), [
+            'major' => 'Teknik Pengujian',
+        ])->assertRedirect(route('super-admin.majors.index'));
+
+        $major = \App\Models\Major::where('major', 'Teknik Pengujian')->firstOrFail();
+        $this->makeBuilding(['major_id' => $major->id]);
+
+        $this->actingAs($superAdmin)
+            ->delete(route('super-admin.majors.destroy', $major))
+            ->assertRedirect(route('super-admin.majors.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('majors', ['id' => $major->id]);
+    }
+
+    public function test_super_admin_can_create_study_program_and_cannot_delete_program_with_class(): void
+    {
+        $superAdmin = $this->makeUser('super_admin');
+
+        $this->actingAs($superAdmin)->post(route('super-admin.study-programs.store'), [
+            'study_program' => 'Teknologi Pengujian',
+            'code' => 'TP01',
+        ])->assertRedirect(route('super-admin.study-programs.index'));
+
+        $program = \App\Models\StudyProgram::where('code', 'TP01')->firstOrFail();
+        $this->makeSchoolClass(['study_program_id' => $program->id]);
+
+        $this->actingAs($superAdmin)
+            ->delete(route('super-admin.study-programs.destroy', $program))
+            ->assertRedirect(route('super-admin.study-programs.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('study_programs', ['id' => $program->id]);
+    }
+
+    public function test_super_admin_can_create_and_update_class(): void
+    {
+        $superAdmin = $this->makeUser('super_admin');
+        $class = $this->makeSchoolClass();
+
+        $this->actingAs($superAdmin)->post(route('super-admin.classes.store'), [
+            'semester' => 2,
+            'study_program_id' => $class->study_program_id,
+            'name' => 'SI-2B',
+        ])->assertRedirect(route('super-admin.classes.index'));
+
+        $created = \App\Models\SchoolClass::where('name', 'SI-2B')->firstOrFail();
+
+        $this->actingAs($superAdmin)->put(route('super-admin.classes.update', $created), [
+            'semester' => 3,
+            'study_program_id' => $class->study_program_id,
+            'name' => 'SI-3B',
+        ])->assertRedirect(route('super-admin.classes.index'));
+
+        $this->assertDatabaseHas('classes', [
+            'id' => $created->id,
+            'semester' => 3,
+            'name' => 'SI-3B',
+        ]);
+    }
+
+    public function test_super_admin_cannot_delete_class_assigned_to_user(): void
+    {
+        $superAdmin = $this->makeUser('super_admin');
+        $class = $this->makeSchoolClass();
+        $this->makeUser('student', ['class_id' => $class->id]);
+
+        $this->actingAs($superAdmin)
+            ->delete(route('super-admin.classes.destroy', $class))
+            ->assertRedirect(route('super-admin.classes.index'))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('classes', ['id' => $class->id]);
+    }
+
+    public function test_super_admin_can_update_student_account(): void
+    {
+        $superAdmin = $this->makeUser('super_admin');
+        $student = $this->makeUser('student');
+        $class = $this->makeSchoolClass();
+
+        $this->actingAs($superAdmin)->put(route('super-admin.users.update', $student), [
+            'fullname' => 'Nama Mahasiswa Baru',
+            'email' => 'nama-baru@example.test',
+            'password' => '',
+            'role' => 'student',
+            'class_id' => $class->id,
+        ])->assertRedirect(route('super-admin.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $student->id,
+            'fullname' => 'Nama Mahasiswa Baru',
+            'email' => 'nama-baru@example.test',
+            'class_id' => $class->id,
+        ]);
+    }
+
 }
