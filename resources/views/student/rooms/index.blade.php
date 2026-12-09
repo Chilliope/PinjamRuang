@@ -170,9 +170,9 @@
                             </svg>
                         </div>
 
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-600">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                            Terdaftar
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                            <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+                            Cek Ketersediaan
                         </span>
 
                     </div>
