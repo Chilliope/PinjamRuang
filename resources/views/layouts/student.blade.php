@@ -38,17 +38,7 @@
         <div class="mx-auto max-w-[1600px] px-4 py-4 sm:px-6 lg:px-8">
 
             <!-- Navbar -->
-            @include('partials.student.navbar')
-@if (session('error'))
-                <div class="mb-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 px-5 py-4 text-rose-700 shadow-sm">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
-                    </svg>
-                    <p class="text-sm font-medium">{{ session('error') }}</p>
-                </div>
-            @endif
-
-            <!-- Page Content -->
+            @include('partials.student.navbar')\n\n            <!-- Page Content -->
             <div class="py-5">
                 @yield('content')
             </div>
