@@ -210,6 +210,27 @@ class StudentRoomBookingTest extends TestCase
             ->assertJson(['available' => false]);
     }
 
+    public function test_availability_reports_academic_schedule_conflict(): void
+    {
+        $student = $this->makeUser('student');
+        $room = $this->makeRoom($this->makeBuilding());
+        $date = now()->addDays(7)->toDateString();
+
+        $this->makeRoomSchedule($room, $this->makeSchoolClass(), [
+            'start_date' => $date,
+            'end_date' => $date,
+            'start_time' => '09:00',
+            'end_time' => '11:00',
+        ]);
+
+        $this->actingAs($student)->getJson(route('student.requests.availability', [
+            'room' => $room->id,
+            'date' => $date,
+            'start_time' => '10:00',
+            'end_time' => '10:30',
+        ]))->assertOk()->assertJson(['available' => false]);
+    }
+
     public function test_student_can_cancel_own_pending_request(): void
     {
         $student = $this->makeUser('student');
