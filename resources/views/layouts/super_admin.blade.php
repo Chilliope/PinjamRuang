@@ -7,6 +7,7 @@
 
     <title>@yield('title', 'Dashboard') — PinjamRuang</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
@@ -35,30 +36,6 @@
 
             {{-- Navbar --}}
             @include('partials.super_admin.navbar')
-
-            {{-- Notifications --}}
-            <div class="pt-6">
-                @if (session('success'))
-                    <div
-                        class="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200/70 bg-white/80 px-5 py-4 text-sm text-emerald-700 shadow-sm backdrop-blur-xl">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100">
-                            ✓
-                        </span>
-                        {{ session('success') }}
-                    </div>
-                @endif
-
-                @if (session('error'))
-                    <div
-                        class="mb-5 flex items-center gap-3 rounded-2xl border border-rose-200/70 bg-white/80 px-5 py-4 text-sm text-rose-700 shadow-sm backdrop-blur-xl">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100">
-                            !
-                        </span>
-                        {{ session('error') }}
-                    </div>
-                @endif
-            </div>
-
             {{-- Page Content --}}
             <main class="pt-2">
                 @yield('content')
@@ -85,7 +62,7 @@
                                 © {{ date('Y') }} PinjamRuang
                             </p>
                             <p class="text-[10px] font-medium text-slate-400">
-                                All rights reserved.
+                                Hak cipta dilindungi.
                             </p>
                         </div>
                     </div>
@@ -94,7 +71,7 @@
                     <div class="flex items-center gap-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
                         <p class="text-[10px] font-medium tracking-wide text-slate-400">
-                            Made for better space management.
+                            Dirancang untuk pengelolaan ruangan yang lebih baik.
                         </p>
                     </div>
 
@@ -127,6 +104,7 @@
     </script>
 
     @stack('scripts')
+    <div id="app-flash-messages" class="hidden" data-success="{{ session('success') }}" data-error="{{ session('error') }}" aria-hidden="true"></div>
 </body>
 
 </html>
