@@ -2,7 +2,7 @@
 
 **PinjamRuang** adalah aplikasi web untuk mengelola peminjaman ruangan sekolah/kampus. Aplikasi menyediakan katalog ruangan, pengajuan peminjaman oleh mahasiswa, verifikasi oleh Admin Gedung, serta pengelolaan data master oleh Super Admin.
 
-> Dokumentasi ini mengikuti implementasi pada branch `dev`. Branch default repository saat ini adalah `dev`.
+> Dokumentasi ini menjelaskan implementasi pada branch `features`. Branch default repository tetap `dev`.
 
 ## Daftar Isi
 - [Gambaran Umum](#gambaran-umum)
@@ -29,7 +29,7 @@ PinjamRuang membantu proses peminjaman ruangan secara terpusat. Alur umumnya:
 4. Admin menyetujui atau menolak pengajuan. Penolakan wajib disertai alasan.
 5. Mahasiswa memeriksa hasilnya pada halaman riwayat pengajuan.
 
-**Penting:** pengajuan yang baru dikirim berstatus *Menunggu*. Ruangan baru dianggap terjadwal setelah pengajuan disetujui Admin.
+**Penting:** pengajuan yang baru dikirim berstatus *Menunggu* dan ikut menahan slot waktu agar tidak diajukan pengguna lain. Ruangan juga dapat memiliki jadwal akademik berulang yang otomatis menutup slot pada hari dan periode yang ditentukan.
 
 ## Teknologi
 - PHP `^8.3`
@@ -58,8 +58,8 @@ cd PinjamRuang
 ### 2. Gunakan branch aplikasi
 Branch default saat ini adalah `dev`. Untuk memakai kode yang menjadi acuan dokumentasi:
 ```bash
-git switch dev
-git pull origin dev
+git switch features
+git pull origin features
 ```
 
 ### 3. Install dependency PHP
@@ -336,8 +336,9 @@ Nilai status di database menggunakan istilah Inggris, sedangkan antarmuka menamp
 - Jam mulai dan jam selesai wajib diisi; jam selesai harus setelah jam mulai.
 - Alasan peminjaman wajib diisi dan maksimal 1.000 karakter.
 - Feedback penolakan wajib diisi dan maksimal 500 karakter.
-- Pemeriksaan bentrok jadwal dilakukan terhadap pengajuan **Disetujui** pada ruangan dan tanggal yang sama.
-- Dua pengajuan berstatus Menunggu masih dapat tercatat. Admin perlu memeriksa jadwal sebelum menyetujui.
+- Pemeriksaan ketersediaan mencakup jadwal akademik berulang serta pengajuan **Menunggu** dan **Disetujui** pada ruangan dan rentang waktu yang sama.
+- Pengajuan **Menunggu** menahan slot waktu agar tidak terjadi beberapa permohonan bertabrakan.
+- Admin tidak dapat membuat jadwal akademik baru yang bertabrakan dengan pengajuan peminjaman aktif.
 - Admin hanya dapat mengakses gedung yang ditugaskan.
 - Mahasiswa hanya dapat melihat dan membatalkan pengajuan miliknya sendiri.
 - Pengajuan yang sudah diproses tidak dapat diputuskan ulang melalui alur Admin.
@@ -357,6 +358,7 @@ Nilai status di database menggunakan istilah Inggris, sedangkan antarmuka menamp
 | `users` | Menyimpan akun, password terenkripsi, dan role |
 | `user_buildings` | Menghubungkan Admin dengan gedung yang dikelolanya |
 | `room_requests` | Menyimpan pengajuan, jadwal, alasan, status, feedback, dan pemeriksa |
+| `room_schedules` | Menyimpan jadwal akademik berulang berdasarkan ruangan, kelas, hari, waktu, dan periode semester |
 
 ## Perintah Pengembangan
 | Kebutuhan | Perintah |
