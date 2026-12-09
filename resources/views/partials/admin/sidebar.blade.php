@@ -17,7 +17,7 @@
                     Pinjam<span class="text-indigo-600">Ruang</span>
                 </h1>
                 <p class="text-[10px] font-semibold text-slate-400">
-                    Management Platform
+                    Platform Manajemen Ruangan
                 </p>
             </div>
         </a>
@@ -66,7 +66,7 @@
     {{-- Navigation --}}
     <div class="flex-1 overflow-y-auto px-4">
         <p class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.15em] text-slate-400">
-            Workspace
+            Menu Utama
         </p>
 
         <nav class="space-y-1.5">
@@ -148,12 +148,12 @@
             <div class="relative">
                 <div class="mb-3 flex items-center justify-between">
                     <span class="text-[10px] font-extrabold uppercase tracking-[0.15em] text-indigo-500">
-                        System Status
+                        Status Sistem
                     </span>
 
                     <div class="flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2 py-1">
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                        <span class="text-[9px] font-bold text-emerald-600">Online</span>
+                        <span class="text-[9px] font-bold text-emerald-600">Aktif</span>
                     </div>
                 </div>
 
@@ -170,7 +170,7 @@
                             PinjamRuang
                         </p>
                         <p class="mt-0.5 text-[10px] font-medium text-slate-400">
-                            Admin Workspace
+                            Admin Menu Utama
                         </p>
                     </div>
                 </div>
