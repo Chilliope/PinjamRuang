@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\RoomRequest;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\CreatesPinjamRuangData;
 use Tests\TestCase;
