@@ -185,6 +185,13 @@ class RoomController extends Controller
             );
         }
 
+        if ($room->schedules()->exists()) {
+            return back()->with(
+                'error',
+                'Ruangan tidak dapat dihapus karena masih memiliki jadwal akademik.'
+            );
+        }
+
         $room->delete();
 
         return redirect()
