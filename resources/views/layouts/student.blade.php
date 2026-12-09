@@ -7,6 +7,7 @@
 
     <title>@yield('title', 'Dashboard') - PinjamRuang</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
@@ -38,18 +39,7 @@
 
             <!-- Navbar -->
             @include('partials.student.navbar')
-
-            <!-- Alerts -->
-            @if (session('success'))
-                <div class="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-5 py-4 text-emerald-700 shadow-sm">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/>
-                    </svg>
-                    <p class="text-sm font-medium">{{ session('success') }}</p>
-                </div>
-            @endif
-
-            @if (session('error'))
+@if (session('error'))
                 <div class="mb-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 px-5 py-4 text-rose-700 shadow-sm">
                     <svg class="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
@@ -67,11 +57,11 @@
             <footer class="mt-8 mb-4">
                 <div class="flex flex-col items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/65 px-6 py-4 text-center shadow-sm backdrop-blur-xl sm:flex-row sm:text-left">
                     <p class="text-xs font-medium text-slate-500">
-                        &copy; {{ date('Y') }} PinjamRuang. All rights reserved.
+                        &copy; {{ date('Y') }} PinjamRuang. Hak cipta dilindungi.
                     </p>
 
                     <p class="text-xs text-slate-400">
-                        Student Workspace
+                        Ruang Kerja Mahasiswa
                     </p>
                 </div>
             </footer>
@@ -106,5 +96,6 @@
     </script>
 
     @stack('scripts')
+    <div id="app-flash-messages" class="hidden" data-success="{{ session('success') }}" data-error="{{ session('error') }}" aria-hidden="true"></div>
 </body>
 </html>
