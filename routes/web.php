@@ -25,6 +25,7 @@ Route::get('/', function () {
 Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/', [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/rooms', [StudentRoomController::class, 'index'])->name('rooms.index');
+    Route::get('/rooms/{room}/availability', [StudentRoomRequestController::class, 'checkAvailability'])->name('requests.availability');
     Route::get('/rooms/{room}/request', [StudentRoomRequestController::class, 'create'])->name('requests.create');
     Route::post('/rooms/{room}/request', [StudentRoomRequestController::class, 'store'])->name('requests.store');
     Route::patch('/requests/{roomRequest}/cancel', [StudentRoomRequestController::class, 'cancel'])->name('requests.cancel');
