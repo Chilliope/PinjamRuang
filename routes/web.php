@@ -12,6 +12,7 @@ use App\Http\Controllers\SuperAdmin\UserController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\RoomRequestController;
 use App\Http\Controllers\Admin\RoomController as AdminRoomController;
+use App\Http\Controllers\Admin\RoomScheduleController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\Student\RoomController as StudentRoomController;
 use App\Http\Controllers\Student\RoomRequestController as StudentRoomRequestController;
@@ -37,7 +38,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/requests', [RoomRequestController::class, 'index'])->name('requests.index');
     Route::get('/requests/{roomRequest}', [RoomRequestController::class, 'show'])->name('requests.show');
-    Route::patch('/requests/{roomRequest}/status', [RoomRequestController::class, 'updateStatus',])->name('requests.update-status');
+    Route::patch('/requests/{roomRequest}/status', [RoomRequestController::class, 'updateStatus'])->name('requests.update-status');
+
+    Route::resource('schedules', RoomScheduleController::class)->except(['show']);
+
     Route::resource('rooms', AdminRoomController::class)->except(['show']);
 });
 
