@@ -18,13 +18,13 @@
 
             <div class="min-w-0">
                 <div class="mb-1 hidden items-center gap-2 text-[10px] font-semibold text-slate-400 sm:flex">
-                    <span>Workspace</span>
+                    <span>Panel</span>
 
                     <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>
                     </svg>
 
-                    <span class="text-indigo-500">Administrator</span>
+                    <span class="text-indigo-500">Admin</span>
                 </div>
 
                 <h2 class="truncate text-base font-extrabold tracking-tight text-slate-800 sm:text-lg">
@@ -42,7 +42,7 @@
                     {{ now()->translatedFormat('d F Y') }}
                 </p>
                 <p class="mt-0.5 text-[10px] font-medium text-slate-400">
-                    Admin Portal
+                    Portal Admin
                 </p>
             </div>
 
@@ -67,7 +67,7 @@
                     </p>
 
                     <p class="text-[10px] font-medium text-slate-400">
-                        Administrator
+                        Admin
                     </p>
                 </div>
             </div>
