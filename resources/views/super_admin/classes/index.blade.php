@@ -286,7 +286,7 @@
                                     </a>
 
                                     <form action="{{ route('super-admin.classes.destroy', $class->id) }}" method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus kelas {{ $class->name }}?')">
+                                        data-swal-confirm data-swal-title="Hapus kelas?" data-swal-text="Kelas {{ $class->name }} akan dihapus. Tindakan ini tidak dapat dibatalkan.">
                                         @csrf
                                         @method('DELETE')
 
