@@ -76,10 +76,13 @@ class RoomScheduleController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validateSchedule($request);
-        $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
-        $this->ensureNoConflict($validated);
 
-        RoomSchedule::create($validated);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $validated) {
+            Room::whereKey($validated['room_id'])->lockForUpdate()->firstOrFail();
+            $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
+            $this->ensureNoConflict($validated);
+            RoomSchedule::create($validated);
+        });
 
         return redirect()->route('admin.schedules.index')
             ->with('success', 'Jadwal kelas berhasil ditambahkan.');
@@ -101,10 +104,13 @@ class RoomScheduleController extends Controller
     {
         $this->ensureRoomAccess($request, $schedule->room);
         $validated = $this->validateSchedule($request);
-        $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
-        $this->ensureNoConflict($validated, $schedule->id);
 
-        $schedule->update($validated);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $schedule, $validated) {
+            Room::whereKey($validated['room_id'])->lockForUpdate()->firstOrFail();
+            $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
+            $this->ensureNoConflict($validated, $schedule->id);
+            $schedule->update($validated);
+        });
 
         return redirect()->route('admin.schedules.index')
             ->with('success', 'Jadwal kelas berhasil diperbarui.');
@@ -141,19 +147,22 @@ class RoomScheduleController extends Controller
 
     private function ensureNoConflict(array $data, ?int $ignoreId = null): void
     {
-        $overlap = RoomSchedule::query()
-            ->where('room_id', $data['room_id'])
+        $overlapQuery = RoomSchedule::query()
             ->where('day_of_week', $data['day_of_week'])
             ->whereDate('start_date', '<=', $data['end_date'])
             ->whereDate('end_date', '>=', $data['start_date'])
             ->where('start_time', '<', $data['end_time'])
             ->where('end_time', '>', $data['start_time'])
-            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
-            ->exists();
+            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId));
 
-        if ($overlap) {
+        $roomConflict = (clone $overlapQuery)->where('room_id', $data['room_id'])->exists();
+        $classConflict = (clone $overlapQuery)->where('class_id', $data['class_id'])->exists();
+
+        if ($roomConflict || $classConflict) {
             throw ValidationException::withMessages([
-                'start_time' => 'Jadwal bertabrakan dengan jadwal lain pada ruangan dan hari yang sama selama periode tersebut.',
+                'start_time' => $roomConflict
+                    ? 'Ruangan sudah digunakan kelas lain pada hari dan rentang semester tersebut.'
+                    : 'Kelas sudah memiliki jadwal lain pada hari dan waktu tersebut.',
             ]);
         }
     }
