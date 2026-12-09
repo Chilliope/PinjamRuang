@@ -79,7 +79,7 @@ class AuthenticationAndAccessTest extends TestCase
         $this->makeUser('student', ['email' => 'rate-limit@example.test']);
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
-            $this->post(route('login.authenticate'), [
+            $this->from(route('login'))->post(route('login.authenticate'), [
                 'email' => 'rate-limit@example.test',
                 'password' => 'incorrect-password',
             ])->assertRedirect(route('login'));
