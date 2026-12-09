@@ -373,7 +373,7 @@
                             <div class="flex justify-end border-t border-slate-100 bg-slate-50/50 px-5 py-4">
 
                                 <form action="{{ route('student.requests.cancel', $item->id) }}" method="POST"
-                                    onsubmit="return confirm('Yakin ingin membatalkan pengajuan peminjaman ruangan ini?')">
+                                    data-swal-confirm data-swal-icon="warning" data-swal-title="Batalkan pengajuan?" data-swal-text="Pengajuan peminjaman ruangan ini akan dibatalkan." data-swal-confirm-text="Ya, batalkan">
                                     @csrf
                                     @method('PATCH')
 
