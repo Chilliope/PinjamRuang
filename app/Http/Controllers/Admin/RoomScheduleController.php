@@ -188,7 +188,16 @@ class RoomScheduleController extends Controller
 
         $requestConflict = RoomRequest::query()
             ->where('room_id', $data['room_id'])
-            ->whereIn('date', $matchingDates)
+            ->where(function ($query) use ($matchingDates) {
+                if ($matchingDates === []) {
+                    $query->whereRaw('1 = 0');
+                    return;
+                }
+
+                foreach ($matchingDates as $matchingDate) {
+                    $query->orWhereDate('date', $matchingDate);
+                }
+            })
             ->whereIn('status', ['pending', 'approved'])
             ->where('start_time', '<', $data['end_time'])
             ->where('end_time', '>', $data['start_time'])
