@@ -7,6 +7,7 @@
 
     <title>@yield('title', 'Authentication') - {{ config('app.name', 'PinjamRuang') }}</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
@@ -40,7 +41,7 @@
                         Pinjam<span class="text-indigo-600">Ruang</span>
                     </p>
                     <p class="text-[10px] font-medium text-slate-400">
-                        Space Management Platform
+                        Space Platform Manajemen Ruangan
                     </p>
                 </div>
             </a>
@@ -57,11 +58,11 @@
         <footer class="px-5 pb-6 sm:px-8 sm:pb-8">
             <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 rounded-2xl border border-white/80 bg-white/60 px-5 py-3 shadow-[0_8px_25px_-18px_rgba(30,41,59,0.2)] backdrop-blur-xl sm:flex-row">
                 <p class="text-[10px] font-semibold text-slate-400">
-                    © {{ date('Y') }} PinjamRuang. All rights reserved.
+                    © {{ date('Y') }} PinjamRuang. Hak cipta dilindungi.
                 </p>
 
                 <p class="text-[10px] font-medium text-slate-400">
-                    Made for better space management.
+                    Dirancang untuk pengelolaan ruangan yang lebih baik.
                 </p>
             </div>
         </footer>
@@ -69,5 +70,6 @@
     </main>
 
     @stack('scripts')
+    <div id="app-flash-messages" class="hidden" data-success="{{ session('success') }}" data-error="{{ session('error') }}" aria-hidden="true"></div>
 </body>
 </html>
