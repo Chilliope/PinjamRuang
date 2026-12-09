@@ -40,11 +40,11 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
 
         const result = await Swal.fire({
-            icon: 'warning',
+            icon: form.dataset.swalIcon || 'warning',
             title: form.dataset.swalTitle || 'Konfirmasi tindakan',
             text: form.dataset.swalText || 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
             showCancelButton: true,
-            confirmButtonText: 'Ya, lanjutkan',
+            confirmButtonText: form.dataset.swalConfirmText || 'Ya, lanjutkan',
             cancelButtonText: 'Batal',
             confirmButtonColor: '#e11d48',
             cancelButtonColor: '#64748b',
