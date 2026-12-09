@@ -38,7 +38,9 @@
         <div class="mx-auto max-w-[1600px] px-4 py-4 sm:px-6 lg:px-8">
 
             <!-- Navbar -->
-            @include('partials.student.navbar')\n\n            <!-- Page Content -->
+            @include('partials.student.navbar')
+
+            <!-- Page Content -->
             <div class="py-5">
                 @yield('content')
             </div>
