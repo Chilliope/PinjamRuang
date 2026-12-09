@@ -181,6 +181,7 @@ class SuperAdminMasterDataTest extends TestCase
         $this->makeRoomRequest($student, $room);
 
         $this->actingAs($superAdmin)
+            ->from(route('super-admin.users.index'))
             ->delete(route('super-admin.users.destroy', $student))
             ->assertRedirect(route('super-admin.users.index'))
             ->assertSessionHas('error');
