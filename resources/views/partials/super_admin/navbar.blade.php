@@ -9,7 +9,7 @@
                 type="button"
                 onclick="toggleSidebar()"
                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600 lg:hidden"
-                aria-label="Toggle sidebar"
+                aria-label="Buka menu"
             >
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -72,12 +72,12 @@
             </div>
 
             {{-- Logout --}}
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="POST" data-confirm-logout>
                 @csrf
 
                 <button
                     type="submit"
-                    title="Logout"
+                    title="Keluar" aria-label="Keluar dari akun"
                     class="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-500 transition duration-200 hover:-translate-y-0.5 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20"
                 >
                     <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
