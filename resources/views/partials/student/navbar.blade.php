@@ -37,7 +37,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>
                     </svg>
 
-                    <span class="truncate text-indigo-500">Student</span>
+                    <span class="truncate text-indigo-500">Mahasiswa</span>
                 </div>
 
                 <h2 class="mt-0.5 truncate text-lg font-extrabold tracking-tight text-slate-800 sm:text-xl">
@@ -84,12 +84,12 @@
                 </div>
             </div>
 
-             <form action="{{ route('logout') }}" method="POST">
+             <form action="{{ route('logout') }}" method="POST" data-confirm-logout>
                 @csrf
 
                 <button
                     type="submit"
-                    title="Logout"
+                    title="Keluar" aria-label="Keluar dari akun"
                     class="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-500 transition duration-200 hover:-translate-y-0.5 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20"
                 >
                     <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
