@@ -345,7 +345,7 @@
                                     </a>
 
                                     <form action="{{ route('super-admin.users.destroy', $user) }}" method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus pengguna {{ $user->fullname }}?')">
+                                        data-swal-confirm data-swal-title="Hapus pengguna?" data-swal-text="Pengguna {{ $user->fullname }} akan dihapus. Tindakan ini tidak dapat dibatalkan.">
                                         @csrf
                                         @method('DELETE')
 
