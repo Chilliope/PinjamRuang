@@ -25,4 +25,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(User::class, 'class_id');
     }
+
+    public function roomSchedules(): HasMany
+    {
+        return $this->hasMany(RoomSchedule::class, 'class_id');
+    }
 }
