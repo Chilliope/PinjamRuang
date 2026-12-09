@@ -28,6 +28,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    document.addEventListener('submit', async (event) => {
+        const form = event.target;
+
+        if (!form.matches('form[data-swal-confirm]') || form.dataset.swalConfirmed === 'true') {
+            return;
+        }
+
+        if (!window.Swal) return;
+
+        event.preventDefault();
+
+        const result = await Swal.fire({
+            icon: 'warning',
+            title: form.dataset.swalTitle || 'Konfirmasi tindakan',
+            text: form.dataset.swalText || 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, lanjutkan',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            focusCancel: true,
+        });
+
+        if (result.isConfirmed) {
+            form.dataset.swalConfirmed = 'true';
+            form.submit();
+        }
+    });
+
     document.querySelectorAll('form[data-confirm-logout]').forEach((form) => {
         form.addEventListener('submit', async (event) => {
             if (!window.Swal || form.dataset.confirmed === 'true') return;
