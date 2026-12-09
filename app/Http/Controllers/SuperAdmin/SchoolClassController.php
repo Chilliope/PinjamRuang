@@ -110,6 +110,12 @@ class SchoolClassController extends Controller
                 ->with('error', 'Kelas tidak dapat dihapus karena masih memiliki pengguna.');
         }
 
+        if ($schoolClass->roomSchedules()->exists()) {
+            return redirect()
+                ->route('super-admin.classes.index')
+                ->with('error', 'Kelas tidak dapat dihapus karena masih digunakan dalam jadwal akademik.');
+        }
+
         $schoolClass->delete();
 
         return redirect()
