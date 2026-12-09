@@ -74,6 +74,25 @@ class AuthenticationAndAccessTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_database_session_driver_can_persist_authenticated_sessions(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $user = $this->makeUser('student', [
+            'email' => 'database-session@example.test',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $this->post(route('login.authenticate'), [
+            'email' => 'database-session@example.test',
+            'password' => 'password123',
+        ])->assertRedirect(route('student.dashboard'));
+
+        $this->assertDatabaseHas('sessions', [
+            'user_id' => $user->id,
+        ]);
+    }
+
     public function test_login_is_rate_limited_after_five_attempts(): void
     {
         $this->makeUser('student', ['email' => 'rate-limit@example.test']);
