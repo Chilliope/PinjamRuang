@@ -52,7 +52,8 @@ class RoomScheduleSeeder extends Seeder
 
         $roomsByMajor = Room::with('building.major')
             ->get()
-            ->groupBy(fn (Room $room) => $room->building->major->major);
+            ->groupBy(fn (Room $room) => $room->building->major->major)
+            ->map(fn ($rooms) => $rooms->values());
 
         $classes = SchoolClass::with('studyProgram')->orderBy('id')->get();
 
@@ -87,8 +88,7 @@ class RoomScheduleSeeder extends Seeder
                     );
 
                     if ($roomIndex === false) {
-                        // Fallback aman jika ada lebih banyak kelas daripada ruang khusus jurusannya.
-                        $roomIndex = count($roomIndexes) % $availableRooms->count();
+                        throw new RuntimeException("Jumlah ruangan untuk jurusan {$majorName} tidak mencukupi untuk menempatkan seluruh kelas tanpa bentrok.");
                     }
 
                     $roomIndexes[$class->id] = $availableRooms[$roomIndex]->id;
