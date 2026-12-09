@@ -412,12 +412,12 @@ class DatabaseSeeder extends Seeder
                     'user_id' => $student->id,
                     'room_id' => $room->id,
                     'date' => $date,
-                    'start_time' => '09:00:00',
+                    'start_time' => '15:00:00',
                 ],
                 [
                     'reason' => $data['reason'],
-                    'start_time' => '09:00:00',
-                    'end_time' => '11:00:00',
+                    'start_time' => '15:00:00',
+                    'end_time' => '16:00:00',
                     'status' => $data['status'],
                     'admin_feedback' => match ($data['status']) {
                         'approved' => 'Pengajuan disetujui.',
