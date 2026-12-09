@@ -40,29 +40,6 @@
         </div>
     </section>
 
-    {{-- Flash Messages --}}
-    @if (session('success'))
-        <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/90 px-5 py-4 text-sm text-emerald-700 shadow-sm">
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/>
-                </svg>
-            </div>
-            <p class="font-semibold">{{ session('success') }}</p>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="mb-6 flex items-center gap-3 rounded-2xl border border-rose-100 bg-rose-50/90 px-5 py-4 text-sm text-rose-700 shadow-sm">
-            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-100">
-                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 2.8 17.5A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
-                </svg>
-            </div>
-            <p class="font-semibold">{{ session('error') }}</p>
-        </div>
-    @endif
-
     {{-- Filter Section --}}
     <section class="mb-7 rounded-[24px] border border-white/90 bg-white/75 p-5 shadow-[0_10px_35px_-20px_rgba(30,41,59,0.2)] backdrop-blur-xl sm:p-6">
 
