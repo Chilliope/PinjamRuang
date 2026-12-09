@@ -73,12 +73,12 @@
             </div>
 
             {{-- Logout --}}
-             <form action="{{ route('logout') }}" method="POST">
+             <form action="{{ route('logout') }}" method="POST" data-confirm-logout>
                 @csrf
 
                 <button
                     type="submit"
-                    title="Logout"
+                    title="Keluar" aria-label="Keluar dari akun"
                     class="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-500 transition duration-200 hover:-translate-y-0.5 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/20"
                 >
                     <svg class="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
