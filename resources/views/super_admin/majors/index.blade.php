@@ -315,27 +315,7 @@
 
 
     {{-- Pagination --}}
-    @if ($majors->hasPages())
-
-        <div class="mt-7 flex flex-col justify-between gap-4 rounded-[22px] border border-white bg-white/75 px-5 py-4 shadow-sm backdrop-blur-xl sm:flex-row sm:items-center">
-
-            <p class="text-xs text-slate-400">
-                Menampilkan
-                <span class="font-bold text-slate-700">{{ $majors->firstItem() }}</span>
-                -
-                <span class="font-bold text-slate-700">{{ $majors->lastItem() }}</span>
-                dari
-                <span class="font-bold text-slate-700">{{ $majors->total() }}</span>
-                jurusan
-            </p>
-
-            <div class="pagination-modern">
-                {{ $majors->links() }}
-            </div>
-
-        </div>
-
-    @endif
+    @include('partials.pagination', ['paginator' => $majors, 'label' => 'jurusan'])
 
 @endsection
 
