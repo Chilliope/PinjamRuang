@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class RoomScheduleController extends Controller
 {
+    private const MAX_SCHEDULE_DAYS = 370;
     private const DAYS = [
         1 => 'Senin',
         2 => 'Selasa',
@@ -134,7 +135,7 @@ class RoomScheduleController extends Controller
 
     private function validateSchedule(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'room_id' => ['required', 'integer', 'exists:rooms,id'],
             'class_id' => ['required', 'integer', 'exists:classes,id'],
             'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
@@ -150,20 +151,57 @@ class RoomScheduleController extends Controller
             'end_date.after_or_equal' => 'Tanggal akhir semester tidak boleh sebelum tanggal mulai.',
             'end_time.after' => 'Jam selesai harus setelah jam mulai.',
         ]);
+
+        $startDate = CarbonImmutable::parse($validated['start_date']);
+        $endDate = CarbonImmutable::parse($validated['end_date']);
+
+        if ($startDate->diff($endDate)->days > self::MAX_SCHEDULE_DAYS) {
+            throw ValidationException::withMessages([
+                'end_date' => 'Rentang jadwal maksimal 370 hari.',
+            ]);
+        }
+
+        $weekdayOffset = ((int) $validated['day_of_week'] - $startDate->dayOfWeekIso + 7) % 7;
+
+        if ($startDate->addDays($weekdayOffset)->gt($endDate)) {
+            throw ValidationException::withMessages([
+                'day_of_week' => 'Rentang tanggal tidak mencakup hari pertemuan yang dipilih.',
+            ]);
+        }
+
+        return $validated;
     }
 
     private function ensureNoConflict(array $data, ?int $ignoreId = null): void
     {
-        $overlapQuery = RoomSchedule::query()
-            ->where('day_of_week', $data['day_of_week'])
-            ->whereDate('start_date', '<=', $data['end_date'])
-            ->whereDate('end_date', '>=', $data['start_date'])
-            ->where('start_time', '<', $data['end_time'])
-            ->where('end_time', '>', $data['start_time'])
-            ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId));
+        $hasConflict = function (string $column) use ($data, $ignoreId): bool {
+            $candidates = RoomSchedule::query()
+                ->where($column, $data[$column])
+                ->where('day_of_week', $data['day_of_week'])
+                ->whereDate('start_date', '<=', $data['end_date'])
+                ->whereDate('end_date', '>=', $data['start_date'])
+                ->where('start_time', '<', $data['end_time'])
+                ->where('end_time', '>', $data['start_time'])
+                ->when($ignoreId, fn ($query) => $query->where('id', '!=', $ignoreId))
+                ->get(['start_date', 'end_date']);
 
-        $roomConflict = (clone $overlapQuery)->where('room_id', $data['room_id'])->exists();
-        $classConflict = (clone $overlapQuery)->where('class_id', $data['class_id'])->exists();
+            $newStart = CarbonImmutable::parse($data['start_date']);
+            $newEnd = CarbonImmutable::parse($data['end_date']);
+
+            return $candidates->contains(function (RoomSchedule $existing) use ($data, $newStart, $newEnd): bool {
+                $existingStart = CarbonImmutable::parse($existing->start_date);
+                $existingEnd = CarbonImmutable::parse($existing->end_date);
+
+                $overlapStart = $existingStart->gt($newStart) ? $existingStart : $newStart;
+                $overlapEnd = $existingEnd->lt($newEnd) ? $existingEnd : $newEnd;
+                $weekdayOffset = ((int) $data['day_of_week'] - $overlapStart->dayOfWeekIso + 7) % 7;
+
+                return $overlapStart->addDays($weekdayOffset)->lte($overlapEnd);
+            });
+        };
+
+        $roomConflict = $hasConflict('room_id');
+        $classConflict = $hasConflict('class_id');
 
         if ($roomConflict || $classConflict) {
             throw ValidationException::withMessages([
@@ -175,15 +213,14 @@ class RoomScheduleController extends Controller
 
         // Jadwal akademik tidak boleh dibuat di atas pengajuan aktif yang sudah ada.
         $matchingDates = [];
-        $date = CarbonImmutable::parse($data['start_date']);
+        $firstDate = CarbonImmutable::parse($data['start_date']);
         $lastDate = CarbonImmutable::parse($data['end_date']);
+        $weekdayOffset = ((int) $data['day_of_week'] - $firstDate->dayOfWeekIso + 7) % 7;
+        $date = $firstDate->addDays($weekdayOffset);
 
         while ($date->lte($lastDate)) {
-            if ($date->dayOfWeekIso === (int) $data['day_of_week']) {
-                $matchingDates[] = $date->toDateString();
-            }
-
-            $date = $date->addDay();
+            $matchingDates[] = $date->toDateString();
+            $date = $date->addWeek();
         }
 
         $requestConflict = RoomRequest::query()
