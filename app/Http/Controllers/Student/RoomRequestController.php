@@ -30,6 +30,29 @@ class RoomRequestController extends Controller
         return view('student.requests.create', compact('room'));
     }
 
+    public function checkAvailability(Request $request, Room $room)
+    {
+        $validated = $request->validate([
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+        ]);
+
+        $hasConflict = RoomRequest::where('room_id', $room->id)
+            ->whereDate('date', $validated['date'])
+            ->whereIn('status', ['pending', 'approved'])
+            ->where('start_time', '<', $validated['end_time'])
+            ->where('end_time', '>', $validated['start_time'])
+            ->exists();
+
+        return response()->json([
+            'available' => !$hasConflict,
+            'message' => $hasConflict
+                ? 'Ruangan tidak tersedia pada jadwal tersebut karena sudah memiliki pengajuan aktif.'
+                : 'Ruangan tersedia pada jadwal yang dipilih.',
+        ]);
+    }
+
     public function store(Request $request, Room $room)
     {
         $validated = $request->validate([
@@ -53,7 +76,7 @@ class RoomRequestController extends Controller
 
             $hasConflict = RoomRequest::where('room_id', $room->id)
                 ->whereDate('date', $validated['date'])
-                ->where('status', 'approved')
+                ->whereIn('status', ['pending', 'approved'])
                 ->where('start_time', '<', $validated['end_time'])
                 ->where('end_time', '>', $validated['start_time'])
                 ->exists();
