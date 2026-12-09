@@ -190,4 +190,58 @@ class AdminRoomScheduleTest extends TestCase
 
         $this->assertDatabaseMissing('room_schedules', ['id' => $schedule->id]);
     }
+
+    public function test_schedule_allows_intersecting_ranges_without_a_shared_weekday_occurrence(): void
+    {
+        $admin = $this->makeUser('admin');
+        $building = $this->makeBuilding();
+        $this->assignBuilding($admin, $building);
+        $room = $this->makeRoom($building);
+        $monday = \Carbon\CarbonImmutable::parse('next monday');
+
+        $this->makeRoomSchedule($room, $this->makeSchoolClass(), [
+            'start_date' => $monday->toDateString(),
+            'end_date' => $monday->addDays(5)->toDateString(),
+            'day_of_week' => 1,
+            'start_time' => '08:30',
+            'end_time' => '09:30',
+        ]);
+
+        $payload = $this->validSchedulePayload($room, $this->makeSchoolClass());
+        $payload['start_date'] = $monday->addDay()->toDateString();
+        $payload['end_date'] = $monday->addDays(7)->toDateString();
+        $payload['day_of_week'] = 1;
+        $payload['start_time'] = '09:00';
+        $payload['end_time'] = '10:00';
+
+        $this->actingAs($admin)
+            ->post(route('admin.schedules.store'), $payload)
+            ->assertRedirect(route('admin.schedules.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseCount('room_schedules', 2);
+    }
+
+    public function test_schedule_rejects_date_ranges_longer_than_370_days(): void
+    {
+        $admin = $this->makeUser('admin');
+        $building = $this->makeBuilding();
+        $this->assignBuilding($admin, $building);
+        $payload = $this->validSchedulePayload(
+            $this->makeRoom($building),
+            $this->makeSchoolClass()
+        );
+        $payload['end_date'] = \Carbon\CarbonImmutable::parse($payload['start_date'])
+            ->addDays(371)
+            ->toDateString();
+
+        $this->actingAs($admin)
+            ->from(route('admin.schedules.create'))
+            ->post(route('admin.schedules.store'), $payload)
+            ->assertRedirect()
+            ->assertSessionHasErrors('end_date');
+
+        $this->assertDatabaseCount('room_schedules', 0);
+    }
+
 }
