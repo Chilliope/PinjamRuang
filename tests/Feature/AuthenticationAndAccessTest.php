@@ -74,6 +74,25 @@ class AuthenticationAndAccessTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_is_rate_limited_after_five_attempts(): void
+    {
+        $this->makeUser('student', ['email' => 'rate-limit@example.test']);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('login.authenticate'), [
+                'email' => 'rate-limit@example.test',
+                'password' => 'incorrect-password',
+            ])->assertRedirect(route('login'));
+        }
+
+        $this->post(route('login.authenticate'), [
+            'email' => 'rate-limit@example.test',
+            'password' => 'incorrect-password',
+        ])->assertTooManyRequests();
+
+        $this->assertGuest();
+    }
+
     public function test_logout_ends_the_authenticated_session(): void
     {
         $this->actingAs($this->makeUser('student'))
