@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomSchedule;
+use App\Models\RoomRequest;
 use App\Models\SchoolClass;
+use Illuminate\Support\Facades\DB;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -77,8 +80,10 @@ class RoomScheduleController extends Controller
     {
         $validated = $this->validateSchedule($request);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $validated) {
+        DB::transaction(function () use ($request, $validated) {
             Room::whereKey($validated['room_id'])->lockForUpdate()->firstOrFail();
+            SchoolClass::whereKey($validated['class_id'])->lockForUpdate()->firstOrFail();
+
             $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
             $this->ensureNoConflict($validated);
             RoomSchedule::create($validated);
@@ -105,8 +110,10 @@ class RoomScheduleController extends Controller
         $this->ensureRoomAccess($request, $schedule->room);
         $validated = $this->validateSchedule($request);
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $schedule, $validated) {
+        DB::transaction(function () use ($request, $schedule, $validated) {
             Room::whereKey($validated['room_id'])->lockForUpdate()->firstOrFail();
+            SchoolClass::whereKey($validated['class_id'])->lockForUpdate()->firstOrFail();
+
             $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
             $this->ensureNoConflict($validated, $schedule->id);
             $schedule->update($validated);
@@ -163,6 +170,33 @@ class RoomScheduleController extends Controller
                 'start_time' => $roomConflict
                     ? 'Ruangan sudah digunakan kelas lain pada hari dan rentang semester tersebut.'
                     : 'Kelas sudah memiliki jadwal lain pada hari dan waktu tersebut.',
+            ]);
+        }
+
+        // Jadwal akademik tidak boleh dibuat di atas pengajuan aktif yang sudah ada.
+        $matchingDates = [];
+        $date = CarbonImmutable::parse($data['start_date']);
+        $lastDate = CarbonImmutable::parse($data['end_date']);
+
+        while ($date->lte($lastDate)) {
+            if ($date->dayOfWeekIso === (int) $data['day_of_week']) {
+                $matchingDates[] = $date->toDateString();
+            }
+
+            $date = $date->addDay();
+        }
+
+        $requestConflict = RoomRequest::query()
+            ->where('room_id', $data['room_id'])
+            ->whereIn('date', $matchingDates)
+            ->whereIn('status', ['pending', 'approved'])
+            ->where('start_time', '<', $data['end_time'])
+            ->where('end_time', '>', $data['start_time'])
+            ->exists();
+
+        if ($requestConflict) {
+            throw ValidationException::withMessages([
+                'start_time' => 'Jadwal bertabrakan dengan pengajuan peminjaman aktif pada ruangan ini.',
             ]);
         }
     }
