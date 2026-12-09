@@ -57,7 +57,7 @@ Route::middleware(['auth', 'super_admin'])->prefix('super-admin')->name('super-a
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/login', [AuthController::class, 'authenticate'])->name('login.authenticate');
+    Route::post('/login', [AuthController::class, 'authenticate'])->middleware('throttle:5,1')->name('login.authenticate');
 });
 
 Route::middleware('auth')->group(function () {
