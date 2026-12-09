@@ -196,16 +196,12 @@ class AdminRoomRequestTest extends TestCase
         $unassigned = $this->makeBuilding(['building' => 'Gedung Rahasia']);
         $this->assignBuilding($admin, $assigned);
 
-        $this->makeRoomRequest($this->makeUser('student'), $this->makeRoom($assigned), [
-            'reason' => 'REQUEST_DARI_GEDUNG_ADMIN',
-        ]);
-        $this->makeRoomRequest($this->makeUser('student'), $this->makeRoom($unassigned), [
-            'reason' => 'REQUEST_DARI_GEDUNG_LAIN',
-        ]);
+        $this->makeRoomRequest($this->makeUser('student'), $this->makeRoom($assigned, ['room' => 'RUANG_ADMIN_TERLIHAT']));
+        $this->makeRoomRequest($this->makeUser('student'), $this->makeRoom($unassigned, ['room' => 'RUANG_ADMIN_TIDAK_TERLIHAT']));
 
         $this->actingAs($admin)->get(route('admin.requests.index'))
             ->assertOk()
-            ->assertSee('REQUEST_DARI_GEDUNG_ADMIN')
-            ->assertDontSee('REQUEST_DARI_GEDUNG_LAIN');
+            ->assertSee('RUANG_ADMIN_TERLIHAT')
+            ->assertDontSee('RUANG_ADMIN_TIDAK_TERLIHAT');
     }
 }
