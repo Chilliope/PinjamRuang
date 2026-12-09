@@ -154,6 +154,31 @@ class StudentRoomBookingTest extends TestCase
         $this->assertDatabaseCount('room_requests', 4);
     }
 
+    public function test_rejected_and_canceled_requests_do_not_block_a_new_booking(): void
+    {
+        foreach (['rejected', 'canceled'] as $status) {
+            $student = $this->makeUser('student');
+            $room = $this->makeRoom($this->makeBuilding());
+            $date = now()->addDays(7)->toDateString();
+
+            $this->makeRoomRequest($this->makeUser('student'), $room, [
+                'date' => $date,
+                'start_time' => '09:00',
+                'end_time' => '10:00',
+                'status' => $status,
+            ]);
+
+            $this->actingAs($student)->post(route('student.requests.store', $room), [
+                'date' => $date,
+                'start_time' => '09:30',
+                'end_time' => '10:30',
+                'reason' => 'Pengajuan pengganti',
+            ])->assertRedirect(route('student.rooms.index'));
+        }
+
+        $this->assertDatabaseCount('room_requests', 4);
+    }
+
     public function test_student_can_check_room_availability(): void
     {
         $student = $this->makeUser('student');
