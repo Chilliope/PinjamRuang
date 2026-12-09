@@ -229,7 +229,7 @@
                                     </a>
 
                                     <form action="{{ route('super-admin.buildings.destroy', $building->id) }}"
-                                        method="POST" onsubmit="return confirm('Yakin ingin menghapus gedung ini?')">
+                                        method="POST" data-swal-confirm data-swal-title="Hapus gedung?" data-swal-text="Gedung ini akan dihapus. Tindakan ini tidak dapat dibatalkan.">
                                         @csrf
                                         @method('DELETE')
 
