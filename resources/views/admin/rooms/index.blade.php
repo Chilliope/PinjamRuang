@@ -308,7 +308,7 @@
                             <form
                                 action="{{ route('admin.rooms.destroy', $room) }}"
                                 method="POST"
-                                onsubmit="return confirm('Yakin ingin menghapus ruangan ini?')"
+                                data-swal-confirm data-swal-title="Hapus ruangan?" data-swal-text="Ruangan ini akan dihapus. Tindakan ini tidak dapat dibatalkan."
                             >
                                 @csrf
                                 @method('DELETE')
