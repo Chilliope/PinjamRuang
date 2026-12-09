@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Room;
 use App\Models\RoomRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,12 +73,32 @@ class RoomRequestController extends Controller
             $roomRequest,
             $validated
         ) {
+            // Kunci ruangan terlebih dahulu agar persetujuan paralel untuk
+            // ruangan yang sama tidak melewati pemeriksaan jadwal bersamaan.
+            Room::whereKey($roomRequest->room_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $lockedRequest = RoomRequest::whereKey($roomRequest->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             if ($lockedRequest->status !== 'pending') {
-                return false;
+                return 'processed';
+            }
+
+            if ($validated['status'] === 'approved') {
+                $hasConflict = RoomRequest::where('room_id', $lockedRequest->room_id)
+                    ->whereDate('date', $lockedRequest->date)
+                    ->where('status', 'approved')
+                    ->where('id', '!=', $lockedRequest->id)
+                    ->where('start_time', '<', $lockedRequest->end_time)
+                    ->where('end_time', '>', $lockedRequest->start_time)
+                    ->exists();
+
+                if ($hasConflict) {
+                    return 'conflict';
+                }
             }
 
             $lockedRequest->update([
@@ -89,10 +110,16 @@ class RoomRequestController extends Controller
             return true;
         });
 
-        if (!$result) {
+        if ($result === 'processed') {
             return redirect()
                 ->route('admin.requests.show', $roomRequest)
                 ->with('error', 'Pengajuan ini sudah pernah diproses.');
+        }
+
+        if ($result === 'conflict') {
+            return redirect()
+                ->route('admin.requests.show', $roomRequest)
+                ->with('error', 'Ruangan sudah memiliki peminjaman lain yang disetujui pada waktu tersebut. Pengajuan ini tidak dapat disetujui.');
         }
 
         return redirect()
