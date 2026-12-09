@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Room;
+use App\Models\RoomSchedule;
+use App\Models\SchoolClass;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class RoomScheduleController extends Controller
+{
+    private const DAYS = [
+        1 => 'Senin',
+        2 => 'Selasa',
+        3 => 'Rabu',
+        4 => 'Kamis',
+        5 => 'Jumat',
+        6 => 'Sabtu',
+        7 => 'Minggu',
+    ];
+
+    private function buildingIds(Request $request)
+    {
+        return $request->user()->buildings()->pluck('buildings.id');
+    }
+
+    private function ensureRoomAccess(Request $request, Room $room): void
+    {
+        abort_unless(
+            $request->user()->buildings()->where('buildings.id', $room->building_id)->exists(),
+            403,
+            'Anda tidak memiliki akses ke ruangan ini.'
+        );
+    }
+
+    public function index(Request $request)
+    {
+        $buildingIds = $this->buildingIds($request);
+        $rooms = Room::with('building')
+            ->whereIn('building_id', $buildingIds)
+            ->orderBy('room')
+            ->get();
+
+        $schedules = RoomSchedule::with(['room.building', 'schoolClass.studyProgram'])
+            ->whereHas('room', fn ($query) => $query->whereIn('building_id', $buildingIds))
+            ->when($request->filled('room_id'), fn ($query) => $query->where('room_id', $request->room_id))
+            ->when($request->filled('semester'), fn ($query) => $query->where('semester', $request->semester))
+            ->when($request->filled('academic_year'), fn ($query) => $query->where('academic_year', $request->academic_year))
+            ->orderBy('day_of_week')
+            ->orderBy('start_time')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.schedules.index', [
+            'rooms' => $rooms,
+            'schedules' => $schedules,
+            'days' => self::DAYS,
+        ]);
+    }
+
+    public function create(Request $request)
+    {
+        $buildingIds = $this->buildingIds($request);
+        $rooms = Room::with('building')
+            ->whereIn('building_id', $buildingIds)
+            ->orderBy('room')
+            ->get();
+        $classes = SchoolClass::with('studyProgram')->orderBy('name')->get();
+
+        return view('admin.schedules.create', compact('rooms', 'classes'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $this->validateSchedule($request);
+        $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
+        $this->ensureNoConflict($validated);
+
+        RoomSchedule::create($validated);
+
+        return redirect()->route('admin.schedules.index')
+            ->with('success', 'Jadwal kelas berhasil ditambahkan.');
+    }
+
+    public function edit(Request $request, RoomSchedule $schedule)
+    {
+        $this->ensureRoomAccess($request, $schedule->room);
+        $rooms = Room::with('building')
+            ->whereIn('building_id', $this->buildingIds($request))
+            ->orderBy('room')
+            ->get();
+        $classes = SchoolClass::with('studyProgram')->orderBy('name')->get();
+
+        return view('admin.schedules.edit', compact('schedule', 'rooms', 'classes'));
+    }
+
+    public function update(Request $request, RoomSchedule $schedule)
+    {
+        $this->ensureRoomAccess($request, $schedule->room);
+        $validated = $this->validateSchedule($request);
+        $this->ensureRoomAccess($request, Room::findOrFail($validated['room_id']));
+        $this->ensureNoConflict($validated, $schedule->id);
+
+        $schedule->update($validated);
+
+        return redirect()->route('admin.schedules.index')
+            ->with('success', 'Jadwal kelas berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, RoomSchedule $schedule)
+    {
+        $this->ensureRoomAccess($request, $schedule->room);
+        $schedule->delete();
+
+        return redirect()->route('admin.schedules.index')
+            ->with('success', 'Jadwal kelas berhasil dihapus.');
+    }
+
+    private function validateSchedule(Request $request): array
+    {
+        return $request->validate([
+            'room_id' => ['required', 'integer', 'exists:rooms,id'],
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
+            'academic_year' => ['required', 'regex:/^\\d{4}\\/\\d{4}$/'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'day_of_week' => ['required', 'integer', 'between:1,7'],
+            'start_time' => ['required', 'date_format:H:i'],
+            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'subject' => ['nullable', 'string', 'max:150'],
+        ], [
+            'academic_year.regex' => 'Tahun akademik harus menggunakan format YYYY/YYYY, contoh 2026/2027.',
+            'end_date.after_or_equal' => 'Tanggal akhir semester tidak boleh sebelum tanggal mulai.',
+            'end_time.after' => 'Jam selesai harus setelah jam mulai.',
+        ]);
+    }
+
+    private function ensureNoConflict(array $data, ?int $ignoreId = null): void
+    {
+        $overlap = RoomSchedule::query()
+            ->where('room_id', $data['room_id'])
+            ->where('day_of_week', $data['day_of_week'])
+            ->whereDate('start_date', '<=', $data['end_date'])
+            ->whereDate('end_date', '>=', $data['start_date'])
+            ->where('start_time', '<', $data['end_time'])
+            ->where('end_time', '>', $data['start_time'])
+            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+
+        if ($overlap) {
+            throw ValidationException::withMessages([
+                'start_time' => 'Jadwal bertabrakan dengan jadwal lain pada ruangan dan hari yang sama selama periode tersebut.',
+            ]);
+        }
+    }
+}
