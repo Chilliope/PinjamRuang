@@ -4,7 +4,7 @@
 
     $navigation = [
         [
-            'label' => 'Overview',
+            'label' => 'Ringkasan',
             'items' => [
                 [
                     'name' => 'Dashboard',
@@ -15,7 +15,7 @@
             ],
         ],
         [
-            'label' => 'Workspace',
+            'label' => 'Menu Utama',
             'items' => [
                 [
                     'name' => 'Katalog Ruangan',
@@ -52,7 +52,7 @@
                     Pinjam<span class="text-indigo-600">Ruang</span>
                 </h1>
                 <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    Student Portal
+                    Portal Mahasiswa
                 </p>
             </div>
         </a>
@@ -87,7 +87,7 @@
                     {{ $user->fullname }}
                 </p>
                 <p class="mt-0.5 text-xs font-medium text-indigo-500">
-                    Student Account
+                    Akun Mahasiswa
                 </p>
             </div>
         </div>
@@ -173,7 +173,7 @@
             </div>
 
             <div>
-                <p class="text-xs font-bold text-slate-700">Student Workspace</p>
+                <p class="text-xs font-bold text-slate-700">Student Menu Utama</p>
                 <p class="text-[10px] text-slate-400">PinjamRuang Portal</p>
             </div>
         </div>
