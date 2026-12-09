@@ -61,7 +61,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="border-t border-slate-100 p-5">{{ $schedules->links() }}</div>
+            @include('partials.pagination', ['paginator' => $schedules, 'label' => 'jadwal'])
         @endif
     </section>
 </div>
