@@ -36,3 +36,24 @@
         @apply cursor-not-allowed opacity-40;
     }
 }
+
+
+/* Consistent form-control sizing for administrative interfaces. */
+@layer components {
+    .admin-interface main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+    .admin-interface main select,
+    .super-admin-interface main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+    .super-admin-interface main select {
+        @apply min-h-12;
+    }
+
+    .admin-interface main textarea,
+    .super-admin-interface main textarea {
+        @apply min-h-32;
+    }
+
+    .admin-interface main button[type="submit"],
+    .super-admin-interface main button[type="submit"] {
+        @apply min-h-12;
+    }
+}
