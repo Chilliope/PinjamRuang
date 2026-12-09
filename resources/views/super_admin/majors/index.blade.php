@@ -254,7 +254,7 @@
                                 <form
                                     action="{{ route('super-admin.majors.destroy', $major->id) }}"
                                     method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus jurusan {{ $major->major }}?')"
+                                    data-swal-confirm data-swal-title="Hapus jurusan?" data-swal-text="Jurusan {{ $major->major }} akan dihapus. Tindakan ini tidak dapat dibatalkan."
                                 >
                                     @csrf
                                     @method('DELETE')
