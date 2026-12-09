@@ -120,6 +120,22 @@
                 Data Ruangan
             </a>
 
+
+            {{-- Room Schedules --}}
+            <a
+                href="{{ route('admin.schedules.index') }}"
+                class="group flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-bold transition duration-200
+                {{ request()->routeIs('admin.schedules.*')
+                    ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/20'
+                    : 'text-slate-500 hover:bg-indigo-50 hover:text-indigo-600' }}">
+
+                <svg class="h-[18px] w-[18px] shrink-0 transition group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="4" width="18" height="17" rx="2"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 2v4M8 2v4M3 10h18M8 14h3m-3 3h7"/>
+                </svg>
+
+                Manajemen Jadwal
+            </a>
         </nav>
     </div>
 
