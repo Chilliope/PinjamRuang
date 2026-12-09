@@ -232,7 +232,7 @@
 
                                     <form action="{{ route('super-admin.study-programs.destroy', $studyProgram->id) }}"
                                         method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus program studi ini?')">
+                                        data-swal-confirm data-swal-title="Hapus program studi?" data-swal-text="Program studi ini akan dihapus. Tindakan ini tidak dapat dibatalkan.">
                                         @csrf
                                         @method('DELETE')
 
