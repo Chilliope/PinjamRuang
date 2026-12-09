@@ -12,7 +12,7 @@
     @stack('styles')
 </head>
 
-<body class="min-h-screen bg-[#f5f7ff] font-sans text-slate-800 antialiased">
+<body class="admin-interface min-h-screen bg-[#f5f7ff] font-sans text-slate-800 antialiased">
 
     {{-- Ambient Background --}}
     <div class="pointer-events-none fixed inset-0 overflow-hidden">
