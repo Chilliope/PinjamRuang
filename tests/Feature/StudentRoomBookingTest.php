@@ -136,7 +136,8 @@ class StudentRoomBookingTest extends TestCase
         $date = now()->addDays(7)->toDateString();
 
         $this->actingAs($student)
-            ->getJson(route('student.requests.availability', $room, [
+            ->getJson(route('student.requests.availability', [
+                'room' => $room->id,
                 'date' => $date,
                 'start_time' => '10:00',
                 'end_time' => '11:00',
@@ -151,7 +152,8 @@ class StudentRoomBookingTest extends TestCase
         ]);
 
         $this->actingAs($student)
-            ->getJson(route('student.requests.availability', $room, [
+            ->getJson(route('student.requests.availability', [
+                'room' => $room->id,
                 'date' => $date,
                 'start_time' => '10:30',
                 'end_time' => '11:30',
@@ -213,14 +215,15 @@ class StudentRoomBookingTest extends TestCase
     {
         $student = $this->makeUser('student');
         $other = $this->makeUser('student');
-        $room = $this->makeRoom($this->makeBuilding());
+        $myRoom = $this->makeRoom($this->makeBuilding(), ['room' => 'RUANG_MILIK_SAYA']);
+        $otherRoom = $this->makeRoom($this->makeBuilding(), ['room' => 'RUANG_MILIK_ORANG_LAIN']);
 
-        $this->makeRoomRequest($student, $room, ['reason' => 'REQUEST_MILIK_SAYA']);
-        $this->makeRoomRequest($other, $room, ['reason' => 'REQUEST_MILIK_ORANG_LAIN']);
+        $this->makeRoomRequest($student, $myRoom);
+        $this->makeRoomRequest($other, $otherRoom);
 
         $this->actingAs($student)->get(route('student.requests.index'))
             ->assertOk()
-            ->assertSee('REQUEST_MILIK_SAYA')
-            ->assertDontSee('REQUEST_MILIK_ORANG_LAIN');
+            ->assertSee('RUANG_MILIK_SAYA')
+            ->assertDontSee('RUANG_MILIK_ORANG_LAIN');
     }
 }
