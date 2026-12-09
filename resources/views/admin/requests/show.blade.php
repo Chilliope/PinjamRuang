@@ -335,7 +335,7 @@
                     <form
                         action="{{ route('admin.requests.update-status', $roomRequest) }}"
                         method="POST"
-                        onsubmit="return confirm('Yakin ingin menyetujui pengajuan ini?')"
+                        data-swal-confirm data-swal-icon="question" data-swal-title="Setujui pengajuan?" data-swal-text="Pengajuan ini akan disetujui dan ruangan dijadwalkan." data-swal-confirm-text="Ya, setujui"
                     >
                         @csrf
                         @method('PATCH')
@@ -384,7 +384,7 @@
                     <form
                         action="{{ route('admin.requests.update-status', $roomRequest) }}"
                         method="POST"
-                        onsubmit="return confirm('Yakin ingin menolak pengajuan ini?')"
+                        data-swal-confirm data-swal-icon="warning" data-swal-title="Tolak pengajuan?" data-swal-text="Pengajuan ini akan ditolak. Pastikan alasan penolakan sudah diisi." data-swal-confirm-text="Ya, tolak"
                     >
                         @csrf
                         @method('PATCH')
