@@ -17,7 +17,7 @@
                     Pinjam<span class="text-indigo-600">Ruang.</span>
                 </h1>
                 <p class="mt-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                    Management System
+                    Sistem Manajemen
                 </p>
             </div>
         </div>
@@ -41,7 +41,7 @@
                     {{ auth()->user()->fullname }}
                 </p>
                 <p class="mt-0.5 text-[11px] font-medium text-indigo-600">
-                    Super Administrator
+                    Super Admin
                 </p>
             </div>
 
@@ -51,10 +51,10 @@
         {{-- Navigation --}}
         <nav class="mt-7 flex-1 space-y-7 overflow-y-auto px-4 pb-5">
 
-            {{-- Overview --}}
+            {{-- Ringkasan --}}
             <div>
                 <p class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                    Overview
+                    Ringkasan
                 </p>
 
                 <a href="{{ route('super-admin.dashboard') }}"
@@ -77,10 +77,10 @@
                 </a>
             </div>
 
-            {{-- Master Data --}}
+            {{-- Data Master --}}
             <div>
                 <p class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                    Master Data
+                    Data Master
                 </p>
 
                 <div class="space-y-1">
@@ -148,10 +148,10 @@
                 </div>
             </div>
 
-            {{-- Management --}}
+            {{-- Manajemen --}}
             <div>
                 <p class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
-                    Management
+                    Manajemen
                 </p>
 
                 <a href="{{ route('super-admin.users.index') }}"
@@ -179,7 +179,7 @@
                 <div class="relative">
                     <div class="mb-3 flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase tracking-[0.15em] text-indigo-500">
-                            System Status
+                            Status Sistem
                         </span>
 
                         <div
@@ -207,7 +207,7 @@
                                 PinjamRuang
                             </p>
                             <p class="mt-0.5 text-[10px] font-medium text-slate-400">
-                                Management Platform
+                                Manajemen Platform
                             </p>
                         </div>
                     </div>
