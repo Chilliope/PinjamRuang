@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomRequest;
+use App\Models\RoomSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,6 @@ use Illuminate\Validation\ValidationException;
 
 class RoomRequestController extends Controller
 {
-
     public function index(Request $request)
     {
         $requests = RoomRequest::with(['room.building'])
@@ -38,18 +38,17 @@ class RoomRequestController extends Controller
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         ]);
 
-        $hasConflict = RoomRequest::where('room_id', $room->id)
-            ->whereDate('date', $validated['date'])
-            ->whereIn('status', ['pending', 'approved'])
-            ->where('start_time', '<', $validated['end_time'])
-            ->where('end_time', '>', $validated['start_time'])
-            ->exists();
+        $scheduleConflict = $this->hasAcademicScheduleConflict($room, $validated);
+        $requestConflict = $this->hasRequestConflict($room, $validated);
+        $available = !$scheduleConflict && !$requestConflict;
 
         return response()->json([
-            'available' => !$hasConflict,
-            'message' => $hasConflict
-                ? 'Ruangan tidak tersedia pada jadwal tersebut karena sudah memiliki pengajuan aktif.'
-                : 'Ruangan tersedia pada jadwal yang dipilih.',
+            'available' => $available,
+            'message' => $scheduleConflict
+                ? 'Ruangan sedang digunakan untuk jadwal akademik kelas pada waktu tersebut.'
+                : ($requestConflict
+                    ? 'Ruangan tidak tersedia karena sudah memiliki pengajuan peminjaman aktif.'
+                    : 'Ruangan tersedia pada jadwal yang dipilih.'),
         ]);
     }
 
@@ -71,17 +70,12 @@ class RoomRequestController extends Controller
         ]);
 
         $result = DB::transaction(function () use ($room, $request, $validated) {
-            // Mengunci ruangan agar pengecekan jadwal lebih aman dari request bersamaan.
             Room::whereKey($room->id)->lockForUpdate()->firstOrFail();
 
-            $hasConflict = RoomRequest::where('room_id', $room->id)
-                ->whereDate('date', $validated['date'])
-                ->whereIn('status', ['pending', 'approved'])
-                ->where('start_time', '<', $validated['end_time'])
-                ->where('end_time', '>', $validated['start_time'])
-                ->exists();
-
-            if ($hasConflict) {
+            if (
+                $this->hasAcademicScheduleConflict($room, $validated)
+                || $this->hasRequestConflict($room, $validated)
+            ) {
                 return false;
             }
 
@@ -102,13 +96,35 @@ class RoomRequestController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'date' => 'Jadwal ruangan sudah memiliki peminjaman yang disetujui. Silakan pilih waktu lain.',
+                    'date' => 'Ruangan sudah memiliki jadwal akademik atau peminjaman aktif pada waktu tersebut. Silakan pilih waktu lain.',
                 ]);
         }
 
         return redirect()
             ->route('student.rooms.index')
             ->with('success', 'Pengajuan peminjaman berhasil dikirim dan sedang menunggu persetujuan Admin.');
+    }
+
+    private function hasAcademicScheduleConflict(Room $room, array $time): bool
+    {
+        return RoomSchedule::query()
+            ->where('room_id', $room->id)
+            ->whereDate('start_date', '<=', $time['date'])
+            ->whereDate('end_date', '>=', $time['date'])
+            ->where('day_of_week', (int) date('N', strtotime($time['date'])))
+            ->where('start_time', '<', $time['end_time'])
+            ->where('end_time', '>', $time['start_time'])
+            ->exists();
+    }
+
+    private function hasRequestConflict(Room $room, array $time): bool
+    {
+        return RoomRequest::where('room_id', $room->id)
+            ->whereDate('date', $time['date'])
+            ->whereIn('status', ['pending', 'approved'])
+            ->where('start_time', '<', $time['end_time'])
+            ->where('end_time', '>', $time['start_time'])
+            ->exists();
     }
 
     public function cancel(RoomRequest $roomRequest)
@@ -128,9 +144,7 @@ class RoomRequestController extends Controller
                 ]);
             }
 
-            $request->update([
-                'status' => 'canceled',
-            ]);
+            $request->update(['status' => 'canceled']);
         });
 
         return redirect()
