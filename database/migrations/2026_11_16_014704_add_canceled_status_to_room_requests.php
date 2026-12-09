@@ -9,6 +9,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // SQLite stores this as a string in the base migration; only MySQL needs ENUM alteration.
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::statement("
         ALTER TABLE room_requests
         MODIFY status ENUM(
@@ -22,6 +27,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
         DB::statement("
         ALTER TABLE room_requests
         MODIFY status ENUM(
